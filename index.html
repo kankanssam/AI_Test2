@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>데이터 탐색과 전처리 체험</title>
+    <style>
+        /* --- 기본 스타일 및 반응형 설정 --- */
+        :root {
+            --primary-color: #007bff;
+            --secondary-color: #f8f9fa;
+            --text-color: #333;
+            --border-color: #ddd;
+            --hover-color: #e9ecef;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.6;
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 0 15px;
+        }
+
+        header {
+            background-color: white;
+            color: var(--primary-color);
+            padding: 20px;
+            text-align: center;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.2em;
+        }
+
+        header p {
+            font-size: 1.1em;
+            margin: 10px 0 0;
+        }
+        
+        /* --- 상단 네비게이션 메뉴 --- */
+        .top-menu {
+            display: flex;
+            justify-content: space-around;
+            background: #ffffff;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .menu-btn {
+            flex: 1;
+            background: #f0f0f0;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: 600;
+            transition: background-color 0.2s, color 0.2s;
+            margin: 0 5px;
+            user-select: none;
+        }
+        
+        .menu-btn:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        /* --- 페이지별 단계 --- */
+        .step-page {
+            background-color: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            padding: 25px;
+            display: none; /* 기본적으로 숨김 */
+        }
+        
+        .step-page.active {
+            display: block; /* 활성화된 페이지만 표시 */
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 15px;
+        }
+
+        .step-badge {
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 20px;
+            padding: 8px 15px;
+            font-size: 1em;
+            font-weight: bold;
+            margin-right: 15px;
+        }
+        
+        .page-header h1 {
+            font-size: 1.8em;
+            margin: 0;
+            color: var(--primary-color);
+        }
+
+        h2 {
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 5px;
+        }
+
+        /* --- 페이지 네비게이션 버튼 --- */
+        .navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin: 25px 0;
+        }
+
+        .nav-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: 600;
+            transition: background-color 0.2s, box-shadow 0.2s;
+            user-select: none;
+        }
+
+        .nav-btn:hover {
+            background-color: #0056b3;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .nav-btn.disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+        
+        #btn-prev {
+            background-color: #6c757d;
+        }
+        #btn-prev:hover {
+            background-color: #5a6268;
+        }
+
+        /* --- 인터랙티브 체험 요소 --- */
+        .interactive-box {
+            background-color: var(--secondary-color);
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .interactive-box h3 {
+            margin-top: 0;
+            color: #0056b3;
+        }
+
+        .btn-check {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            margin: 5px;
+            transition: background-color 0.2s;
+        }
+
+        .btn-check:hover {
+            background-color: #0056b3;
+        }
+        
+        .btn-check:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .btn-check.selected {
+            background-color: #0056b3;
+            border: 2px solid #000;
+            box-shadow: 0 0 5px rgba(0,0,0,0.3);
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        
+        .data-table th, .data-table td {
+            border: 1px solid var(--border-color);
+            padding: 10px;
+            text-align: center;
+        }
+
+        .data-table th {
+            background-color: var(--hover-color);
+        }
+
+        .missing-value {
+            color: red;
+            font-weight: bold;
+        }
+        
+        .outlier-value {
+            background-color: #ffcdd2;
+            color: #c62828;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 4px;
+            padding: 2px 5px;
+        }
+
+        .result-message {
+            margin-top: 15px; /* [수정] 레이아웃 변경으로 여백 추가 */
+            padding: 10px;
+            border: 1px solid #b3e0ff;
+            border-radius: 4px;
+            display: none; /* 기본 숨김 */
+        }
+        
+        .result-correct {
+            background-color: #e6f7ff;
+            border-color: #b3e0ff;
+        }
+        .result-wrong {
+            background-color: #ffebee;
+            border-color: #ffcdd2;
+        }
+        
+        /* --- [신규] 1단계 문제 레이아웃 --- */
+        .question-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap; /* 좁은 화면에서 줄바꿈 */
+        }
+        .question-text {
+            flex: 1;
+            min-width: 200px;
+        }
+        .question-text p {
+            margin: 0;
+            font-size: 1.1em;
+        }
+        .question-buttons {
+            display: flex;
+            flex-direction: column; /* 버튼을 세로로 쌓음 */
+            margin-left: 20px; /* 텍스트와 버튼 사이 여백 */
+        }
+        .question-buttons .btn-check {
+            margin: 5px 0; /* 세로 버튼 여백 */
+            min-width: 100px;
+        }
+
+        /* 탭 스타일 (시각화 예시용) */
+        .tab-container {
+            display: flex;
+            border-bottom: 2px solid var(--border-color);
+            margin-bottom: 15px;
+        }
+        .tab { padding: 10px 20px; cursor: pointer; font-size: 1.1em; background-color: var(--secondary-color); border: 1px solid var(--border-color); border-bottom: none; border-radius: 5px 5px 0 0; margin-right: 5px; }
+        .tab.active { background-color: white; border-bottom: 2px solid white; position: relative; top: 2px; font-weight: bold; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* --- 3단계 상관관계 스타일 --- */
+        .correlation-container { display: flex; justify-content: space-around; flex-wrap: wrap; align-items: flex-start; }
+        .corr-options, .corr-graphs { width: 48%; min-width: 250px; text-align: center; margin-bottom: 15px; }
+        .corr-options button { display: block; width: 90%; margin: 10px auto; }
+        .correlation-graph { width: 150px; height: 150px; border: 3px solid #aaa; background-color: white; position: relative; margin: 15px auto 10px; cursor: pointer; transition: all 0.2s ease; border-radius: 8px; }
+        .correlation-graph.selected { border: 3px solid var(--primary-color); transform: scale(1.05); box-shadow: 0 0 10px rgba(0,123,255,0.5); }
+        .dot { position: absolute; width: 6px; height: 6px; background: #333; border-radius: 50%; }
+        .positive .dot:nth-child(1) { top: 70%; left: 20%; }
+        .positive .dot:nth-child(2) { top: 60%; left: 35%; }
+        .positive .dot:nth-child(3) { top: 50%; left: 50%; }
+        .positive .dot:nth-child(4) { top: 40%; left: 65%; }
+        .positive .dot:nth-child(5) { top: 30%; left: 80%; }
+        .negative .dot:nth-child(1) { top: 30%; left: 20%; }
+        .negative .dot:nth-child(2) { top: 40%; left: 35%; }
+        .negative .dot:nth-child(3) { top: 50%; left: 50%; }
+        .negative .dot:nth-child(4) { top: 60%; left: 65%; }
+        .negative .dot:nth-child(5) { top: 70%; left: 80%; }
+        .zero .dot:nth-child(1) { top: 30%; left: 20%; }
+        .zero .dot:nth-child(2) { top: 70%; left: 35%; }
+        .zero .dot:nth-child(3) { top: 50%; left: 50%; }
+        .zero .dot:nth-child(4) { top: 20%; left: 65%; }
+        .zero .dot:nth-child(5) { top: 80%; left: 80%; }
+        #check-corr-btn { display: block; margin: 15px auto 0; font-size: 1.1em; }
+        .explanation-box { display: none; }
+        .explanation-box.show { display: block; }
+
+        /* --- 모바일 반응형 --- */
+        @media (max-width: 600px) {
+            body { padding: 0; }
+            .container { margin: 0; padding: 10px; }
+            header h1 { font-size: 1.8em; }
+            header p { font-size: 1em; }
+            .top-menu { flex-direction: column; }
+            .menu-btn { font-size: 1em; margin: 5px 0; }
+            .page-header h1 { font-size: 1.4em; }
+            .step-page { padding: 15px; }
+            .tab { padding: 10px; font-size: 1em; }
+            .nav-btn { font-size: 1em; padding: 10px 15px; }
+            
+            /* [수정] 1단계 좁은 화면 레이아웃 */
+            .question-container {
+                flex-direction: column; /* 텍스트와 버튼을 세로로 쌓음 */
+                align-items: flex-start; /* 왼쪽 정렬 */
+            }
+            .question-buttons {
+                margin-left: 0; /* 왼쪽 여백 제거 */
+                margin-top: 15px; /* 텍스트와 버튼 사이 여백 */
+                flex-direction: row; /* 버튼은 가로로 나열 */
+                flex-wrap: wrap; /* 버튼도 줄바꿈 */
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>데이터 탐색과 전처리 체험 🔬</h1>
+            <p>데이터의 숨겨진 의미를 찾고, 인공지능 모델을 위한 재료를 다듬어봐요!</p>
+        </header>
+
+        <nav class="top-menu">
+            <button class="menu-btn" onclick="showPage(1)">1단계: 데이터 살펴보기</button>
+            <button class="menu-btn" onclick="showPage(2)">2단계: 데이터 전처리</button>
+            <button class="menu-btn" onclick="showPage(3)">3단계: 핵심 속성 추출</button>
+        </nav>
+
+        <main>
+            <div class="step-page active" id="page-1">
+                <div class="page-header">
+                    <span class="step-badge">1단계</span>
+                    <h1>데이터 살펴보기 (탐색)</h1>
+                </div>
+
+                <h2>데이터 살펴보기 (탐색적 데이터 분석)</h2>
+                <p>데이터의 특징과 구조를 이해하기 위해 데이터를 여러 방면에서 탐색하고 시각화하는 과정입니다.</p>
+
+                <div class="interactive-box">
+                    <h3>(1) 데이터 유형 확인하기: 문제 1</h3>
+                    <div class="question-container">
+                        <div class="question-text">
+                            <p><strong>속성:</strong> 종 (species) <br> <strong>예시:</strong> Adelie, Gentoo</p>
+                        </div>
+                        <div class="question-buttons">
+                            <button class="btn-check" onclick="checkType(this, '범주형', 'type-result-1')">범주형</button>
+                            <button class="btn-check" onclick="checkType(this, '수치형', 'type-result-1')">수치형</button>
+                        </div>
+                    </div>
+                    <div class="result-message" id="type-result-1"></div>
+                </div>
+
+                <div class="interactive-box">
+                    <h3>(1) 데이터 유형 확인하기: 문제 2</h3>
+                    <div class="question-container">
+                        <div class="question-text">
+                            <p><strong>속성:</strong> 부리 길이 (culmen_length) <br> <strong>예시:</strong> 39.1, 47.8</p>
+                        </div>
+                        <div class="question-buttons">
+                            <button class="btn-check" onclick="checkType(this, '범주형', 'type-result-2')">범주형</button>
+                            <button class="btn-check" onclick="checkType(this, '수치형', 'type-result-2')">수치형</button>
+                        </div>
+                    </div>
+                    <div class="result-message" id="type-result-2"></div>
+                </div>
+
+                <div class="interactive-box">
+                    <h3>(1) 데이터 유형 확인하기: 문제 3</h3>
+                    <div class="question-container">
+                        <div class="question-text">
+                            <p><strong>속성:</strong> 성별 (sex) <br> <strong>예시:</strong> MALE, FEMALE</p>
+                        </div>
+                        <div class="question-buttons">
+                            <button class="btn-check" onclick="checkType(this, '범주형', 'type-result-3')">범주형</button>
+                            <button class="btn-check" onclick="checkType(this, '수치형', 'type-result-3')">수치형</button>
+                        </div>
+                    </div>
+                    <div class="result-message" id="type-result-3"></div>
+                </div>
+
+                <div class="interactive-box">
+                    <h3>(2) 통계 요약 보기</h3>
+                    <p>통계 요약을 통해 데이터의 분포와 패턴을 파악할 수 있습니다. 펭귄 데이터 342개의 주요 통계는 다음과 같습니다.</p>
+                    <ul style="font-size: 0.9em;">
+                        <li><b>데이터 개수:</b> 342개</li>
+                        <li><b>부리 길이 (mm) 평균:</b> 43.92</li>
+                        <li><b>날개 길이 (mm) 평균:</b> 200.91</li>
+                        <li><b>체질량 (g) 평균:</b> 4201.75</li>
+                        <li><b>체질량 (g) 최솟값/최댓값:</b> 2700 / 6300</li>
+                    </ul>
+                    <p><strong>생각해보기:</strong> 체질량 평균(약 4201g)이 부리 길이나 날개 길이 평균(각각 약 44mm, 201mm)에 비해 유난히 값이 큽니다. 이런 속성들을 그대로 모델에 사용해도 될까요? (👉 2단계 '정규화'에서 다룹니다.)</p>
+                </div>
+
+                <div class="interactive-box">
+                    <h3>(3) 데이터 시각화</h3>
+                    <p>데이터 유형과 목적에 따라 다양한 시각화 방법을 사용합니다. 탭을 눌러 확인해보세요.</p>
+                    <div class="tab-container" id="viz-tabs">
+                        <div class="tab active" data-tab="tab-line">① 선그래프</div>
+                        <div class="tab" data-tab="tab-scatter">② 산점도</div>
+                        <div class="tab" data-tab="tab-bar">③ 막대그래프</div>
+                    </div>
+                    <div id="tab-line" class="tab-content active">
+                        <h4>① 선그래프 (Line Graph)</h4>
+                        <p>데이터의 <strong>변화와 추세</strong>를 알아보는 데 유용합니다. (예: 시간에 따른 치킨 물가 지수 변화)</p>
+                    </div>
+                    <div id="tab-scatter" class="tab-content">
+                        <h4>② 산점도 (Scatter Plot)</h4>
+                        <p>두 데이터(속성) 간의 <strong>상관관계</strong>를 쉽게 알 수 있습니다. 또한 데이터 범위에서 많이 벗어난 <strong>이상치(outlier)</strong>가 있는지도 확인할 수 있습니다.</p>
+                    </div>
+                    <div id="tab-bar" class="tab-content">
+                        <h4>③ 막대그래프 (Bar Chart)</h4>
+                        <p>범주형 데이터의 <strong>빈도수(도수분포)</strong>를 그림으로 나타낸 것입니다. (예: 펭귄 종별 데이터 수)</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="step-page" id="page-2">
+                <div class="page-header">
+                    <span class="step-badge">2단계</span>
+                    <h1>데이터 전처리</h1>
+                </div>
+
+                <h2>데이터 전처리 (Preprocessing)</h2>
+                <p>수집된 데이터를 데이터 분석에 적합한 상태로 변환하는 과정입니다. 결측치, 이상치 등을 살펴보고 정돈합니다.</p>
+
+                <div class="interactive-box">
+                    <h3>(1) 결측치(Missing Value) 처리</h3>
+                    <p>데이터에 값이 없는 것('NA' 또는 'NaN')을 결측치라고 합니다. 결측치가 있으면 분석이 어려우므로 처리해야 합니다.</p>
+                    <table class="data-table" id="missing-table">
+                        <thead><tr><th>학생</th><th>수학 점수</th><th>영어 점수</th></tr></thead>
+                        <tbody>
+                            <tr data-row="1"><td>A</td><td>85</td><td>90</td></tr>
+                            <tr data-row="2"><td>B</td><td class="missing-value">NaN</td><td>80</td></tr>
+                            <tr data-row="3"><td>C</td><td>90</td><td>95</td></tr>
+                        </tbody>
+                    </table>
+                    <p><strong>체험:</strong> 학생 B의 수학 점수(결측치)를 어떻게 처리할까요? (버튼을 누르면 테이블이 초기화된 후 적용됩니다.)</p>
+                    <button class="btn-check" onclick="handleMissing('delete')">① 행 삭제 (B학생 정보 제거)</button>
+                    <button class="btn-check" onclick="handleMissing('fill')">② 평균값으로 채우기 (87.5점)</button>
+                    <div class="result-message" id="missing-result"></div>
+                </div>
+
+                <div class="interactive-box">
+                    <h3>(2) 이상치(Outlier) 처리</h3>
+                    <p>정상 범위에서 많이 벗어난 데이터를 이상치라고 합니다. 모델 성능을 떨어뜨릴 수 있으므로 확인이 필요합니다.</p>
+                    <p><strong>체험:</strong> 아래 데이터에서 이상치로 의심되는 값을 터치(클릭)해보세요.</p>
+                    <p style="font-size: 1.2em; text-align: center; word-break: break-all;">
+                        [ 35, 39, 42, 38, <span class="outlier-value" onclick="checkOutlier(this)">450</span>, 41 ]
+                    </p>
+                    <div class="result-message" id="outlier-result"></div>
+                    <p style="margin-top: 15px;">
+                        <strong>상자그림(Box Plot):</strong> 상자그림은 데이터의 분포(사분위수)를 시각화하여 최솟값/최댓값을 벗어나는 이상치를 찾는 데 유용합니다.
+                    </p>
+                </div>
+
+                <div class="interactive-box">
+                    <h3>(3) 정규화(Normalization)</h3>
+                    <p>속성(특성) 간의 값 범위 크기가 서로 다르면, 큰 값의 특성이 지나치게 반영될 수 있습니다. 이를 방지하기 위해 데이터 범위를 일정하게 맞춥니다.</p>
+                    <p><strong>예: 최소-최대 정규화 (Min-Max Normalization)</strong></p>
+                    <p>데이터의 최솟값을 0, 최댓값을 1로 맞추는 방법입니다.</p>
+                    <ul style="font-family: monospace; background: #f0f0f0; padding: 15px; border-radius: 5px;">
+                        <li>[ 10, 20, 30, 40, 50 ] (원본)</li>
+                        <li>&darr; (최솟값 10, 최댓값 50)</li>
+                        <li>[ 0.0, 0.25, 0.5, 0.75, 1.0 ] (정규화)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="step-page" id="page-3">
+                <div class="page-header">
+                    <span class="step-badge">3단계</span>
+                    <h1>핵심 속성 추출</h1>
+                </div>
+
+                <h2>핵심 속성 추출 (Feature Extraction)</h2>
+                <p>기계학습 모델의 성능에 중요한 영향을 미치는 속성을 추출하는 과정입니다.</p>
+                
+                <div class="interactive-box">
+                    <h3>(1) 상관관계 분석</h3>
+                    <p>왼쪽의 <strong>관계</strong>와 오른쪽의 <strong>그래프</strong>를 하나씩 선택한 뒤, '연결 확인하기' 버튼을 눌러보세요.</p>
+                    
+                    <div class="correlation-container">
+                        <div class="corr-options">
+                            <h4>관계 (설명)</h4>
+                            <button class="btn-check" data-relation="positive">A. 양의 상관관계</button>
+                            <button class="btn-check" data-relation="negative">B. 음의 상관관계</button>
+                            <button class="btn-check" data-relation="zero">C. 상관관계 없음</button>
+                        </div>
+                        <div class="corr-graphs">
+                            <h4>그래프 (모양)</h4>
+                            <div class="correlation-graph negative" data-graph="negative">
+                                <div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+                            </div>
+                            <div class="correlation-graph zero" data-graph="zero">
+                                <div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+                            </div>
+                            <div class="correlation-graph positive" data-graph="positive">
+                                <div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="btn-check" id="check-corr-btn" disabled>연결 확인하기</button>
+                    
+                    <div class="result-message" id="corr-result-feedback"></div>
+                    
+                    <div class="result-message explanation-box" id="corr-result-positive">
+                        <strong>정답 (A):</strong> [양의 상관관계] (r이 +1에 가까움) <br> 한 값이 증가할 때 다른 값도 증가합니다. (예: 펭귄의 부리 길이가 길수록 체질량도 많아짐)
+                    </div>
+                    <div class="result-message explanation-box" id="corr-result-negative">
+                        <strong>정답 (B):</strong> [음의 상관관계] (r이 -1에 가까움) <br> 한 값이 증가할 때 다른 값은 감소합니다.
+                    </div>
+                    <div class="result-message explanation-box" id="corr-result-zero">
+                        <strong>정답 (C):</strong> [상관관계 없음] (r이 0에 가까움) <br> 두 값 사이에 특별한 관계가 없습니다.
+                    </div>
+                </div>
+            </div>
+
+            <div class="navigation-buttons">
+                <button class="nav-btn" id="btn-prev">이전 단계</button>
+                <button class="nav-btn" id="btn-next">다음 단계</button>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // 전역 변수로 현재 페이지와 총 페이지 수 관리
+        let currentPage = 1;
+        const totalPages = 3;
+
+        // --- 1. 페이지 네비게이션 기능 (상단 메뉴 포함) ---
+        function showPage(pageNumber) {
+            document.querySelectorAll('.step-page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            const activePage = document.getElementById('page-' + pageNumber);
+            if (activePage) {
+                activePage.classList.add('active');
+                currentPage = pageNumber;
+                updateNavButtons();
+            }
+            window.scrollTo(0, 0);
+        }
+
+        // --- 2. 이전/다음 버튼 업데이트 ---
+        function updateNavButtons() {
+            const prevButton = document.getElementById('btn-prev');
+            const nextButton = document.getElementById('btn-next');
+            
+            prevButton.disabled = (currentPage === 1);
+            prevButton.classList.toggle('disabled', currentPage === 1);
+
+            nextButton.disabled = (currentPage === totalPages);
+            nextButton.classList.toggle('disabled', currentPage === totalPages);
+        }
+        
+        // --- 3. DOM 로드 후 이벤트 리스너 설정 ---
+        document.addEventListener('DOMContentLoaded', function () {
+            
+            document.getElementById('btn-prev').addEventListener('click', () => {
+                if (currentPage > 1) {
+                    showPage(currentPage - 1);
+                }
+            });
+
+            document.getElementById('btn-next').addEventListener('click', () => {
+                if (currentPage < totalPages) {
+                    showPage(currentPage + 1);
+                }
+            });
+
+            showPage(1);
+
+            // 1단계 - 시각화 탭 기능
+            const tabContainer = document.getElementById('viz-tabs');
+            if (tabContainer) {
+                const tabs = tabContainer.querySelectorAll('.tab');
+                const tabContents = tabContainer.parentElement.querySelectorAll('.tab-content');
+
+                tabs.forEach(tab => {
+                    tab.addEventListener('click', function() {
+                        tabs.forEach(t => t.classList.remove('active'));
+                        tabContents.forEach(c => c.classList.remove('active'));
+                        this.classList.add('active');
+                        document.getElementById(this.dataset.tab).classList.add('active');
+                    });
+                });
+            }
+
+            // 3단계 - 상관관계 연결하기 기능
+            let selectedRelation = null;
+            let selectedGraph = null;
+            const relationButtons = document.querySelectorAll('.corr-options .btn-check');
+            const graphDivs = document.querySelectorAll('.corr-graphs .correlation-graph');
+            const checkBtn = document.getElementById('check-corr-btn');
+            const feedbackBox = document.getElementById('corr-result-feedback');
+            const explanationBoxes = document.querySelectorAll('.explanation-box');
+
+            function updateCheckButton() {
+                checkBtn.disabled = !(selectedRelation && selectedGraph);
+            }
+
+            relationButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    relationButtons.forEach(b => b.classList.remove('selected'));
+                    btn.classList.add('selected');
+                    selectedRelation = btn.dataset.relation;
+                    updateCheckButton();
+                });
+            });
+
+            graphDivs.forEach(graph => {
+                graph.addEventListener('click', () => {
+                    graphDivs.forEach(g => g.classList.remove('selected'));
+                    graph.classList.add('selected');
+                    selectedGraph = graph.dataset.graph;
+                    updateCheckButton();
+                });
+            });
+
+            checkBtn.addEventListener('click', () => {
+                explanationBoxes.forEach(box => box.style.display = 'none');
+
+                if (selectedRelation === selectedGraph) {
+                    feedbackBox.innerHTML = "<strong>정답입니다!</strong> 아래에서 설명을 확인하세요.";
+                    feedbackBox.className = "result-message result-correct";
+                    const correctBox = document.getElementById('corr-result-' + selectedRelation);
+                    if(correctBox) {
+                        correctBox.style.display = 'block';
+                    }
+                } else {
+                    feedbackBox.innerHTML = "<strong>아쉽네요!</strong> 선택한 관계와 그래프가 일치하지 않습니다. 다시 시도해보세요.";
+                    feedbackBox.className = "result-message result-wrong";
+                }
+                feedbackBox.style.display = 'block';
+
+                selectedRelation = null;
+                selectedGraph = null;
+                relationButtons.forEach(b => b.classList.remove('selected'));
+                graphDivs.forEach(g => g.classList.remove('selected'));
+                updateCheckButton();
+            });
+        });
+
+        // --- 4. 인터랙티브 체험 함수들 (전역 스코프) ---
+
+        // (1) 데이터 유형 확인
+        function checkType(button, selectedType, resultId) {
+            const resultBox = document.getElementById(resultId);
+            let correctType;
+            let explanation = '';
+
+            if (resultId === 'type-result-1') {
+                correctType = '범주형';
+                explanation = "'Adelie', 'Gentoo'처럼 종류를 나누는 데이터는 <strong>범주형</strong>입니다.";
+            } else if (resultId === 'type-result-2') {
+                correctType = '수치형';
+                explanation = "'39.1', '47.8'처럼 숫자로 측정된 데이터는 <strong>수치형</strong>입니다.";
+            } else if (resultId === 'type-result-3') {
+                correctType = '범주형';
+                explanation = "'MALE', 'FEMALE'처럼 그룹을 나누는 데이터는 <strong>범주형</strong>입니다.";
+            }
+
+            if (selectedType === correctType) {
+                resultBox.innerHTML = `<strong>정답입니다!</strong> ${explanation}`;
+                resultBox.className = "result-message result-correct";
+            } else {
+                resultBox.innerHTML = `<strong>아쉽네요!</strong> ${explanation}`;
+                resultBox.className = "result-message result-wrong";
+            }
+            resultBox.style.display = 'block';
+
+            const buttons = button.parentElement.querySelectorAll('.btn-check');
+            buttons.forEach(btn => btn.disabled = true);
+            button.classList.add('selected');
+            if (selectedType !== correctType) {
+                button.style.backgroundColor = '#d32f2f';
+            }
+        }
+
+        // (2) 결측치 처리
+        function handleMissing(action) {
+            const resultBox = document.getElementById('missing-result');
+            const rowB = document.querySelector('#missing-table tr[data-row="2"]');
+            const cellB = rowB.querySelector('td:nth-child(2)'); 
+            
+            rowB.style.display = ''; 
+            cellB.innerHTML = 'NaN'; 
+            cellB.classList.add('missing-value'); 
+            cellB.style.color = ''; 
+            cellB.style.fontWeight = ''; 
+
+            if (action === 'delete') {
+                resultBox.innerHTML = "<strong>행 삭제 완료:</strong> B학생의 데이터가 제거되었습니다. (단, 유용한 정보도 함께 사라질 수 있습니다.)";
+                rowB.style.display = 'none'; 
+            } else if (action === 'fill') {
+                resultBox.innerHTML = "<strong>평균값 대체 완료:</strong> 결측치가 '87.5' (A, C학생 평균)로 대체되었습니다.";
+                cellB.innerHTML = "87.5 (대체)";
+                cellB.classList.remove('missing-value');
+                cellB.style.color = 'green'; 
+                cellB.style.fontWeight = 'bold';
+            }
+            
+            resultBox.className = "result-message result-correct";
+            resultBox.style.display = 'block';
+        }
+
+        // (3) 이상치 확인
+        function checkOutlier(element) {
+            const resultBox = document.getElementById('outlier-result');
+            resultBox.innerHTML = "<strong>찾았습니다!</strong> '450'은 다른 값(35~42)에 비해 비정상적으로 큽니다. 이것이 이상치입니다.";
+            resultBox.className = "result-message result-correct";
+            resultBox.style.display = 'block';
+            element.style.border = '3px solid red';
+            element.style.fontWeight = 'bold';
+        }
+
+    </script>
+
+</body>
+</html>
